@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte de Cuadre - <%= fecha %>
+    </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="/lucide.min.js"></script>
+    <style>
+        /* ===========================
+           ESTILOS SOLO PARA PANTALLA
+           =========================== */
+        @media screen {
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                font-family: 'Inter', Arial, sans-serif;
+                background: #1a1b26;
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                padding: 30px 20px;
+                color: #e0e0e0;
+            }
+
+            /* Barra de acciones */
+            .screen-actions {
+                display: flex;
+                gap: 12px;
+                margin-bottom: 30px;
+                width: 100%;
+                max-width: 680px;
+            }
+
+            .btn-action {
+                flex: 1;
+                padding: 12px 20px;
+                border: none;
+                border-radius: 10px;
+                font-size: 15px;
+                font-weight: 600;
+                cursor: pointer;
+                text-align: center;
+                text-decoration: none;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                transition: all 0.2s ease;
+                font-family: inherit;
+            }
+
+            .btn-print {
+                background-color: #9ece6a;
+                color: #151b0f;
+            }
+
+            .btn-back {
+                background-color: #6a99ce;
+                color: #151b0f;
+            }
+
+            .btn-action:hover {
+                opacity: 0.9;
+                transform: translateY(-1px);
+            }
+
+            /* Tarjeta de reporte (Igual a invoice-card) */
+            .report-card {
+                border-top: 20px solid #1a1a2e;
+                width: 100%;
+                max-width: 680px;
+                background: #ffffff;
+                border-radius: 20px;
+                overflow: hidden;
+                box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+                color: #1a1a2e;
+                margin-bottom: 50px;
+            }
+
+            /* Cabecera (Igual a invoice-header) */
+            .report-header {
+                background: #1a1a2e;
+                color: white;
+                padding: 35px 40px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .report-header .brand {
+                display: flex;
+                align-items: center;
+                gap: 18px;
+            }
+
+            .report-header .logo-wrap {
+                width: 65px;
+                height: 65px;
+                border-radius: 15px;
+                background: rgba(255, 255, 255, 0.459);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                overflow: hidden;
+            }
+
+            .report-header .logo-wrap img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+            }
+
+            .report-header h1 {
+                font-size: 22px;
+                font-weight: 700;
+                letter-spacing: -0.5px;
+            }
+
+            .report-header .tagline {
+                font-size: 12px;
+                opacity: 0.6;
+                margin-top: 3px;
+            }
+
+            .report-meta {
+                text-align: right;
+            }
+
+            .report-meta .report-label {
+                font-size: 11px;
+                text-transform: uppercase;
+                letter-spacing: 2px;
+                opacity: 0.5;
+                margin-bottom: 4px;
+            }
+
+            .report-meta .report-date {
+                font-size: 28px;
+                font-weight: 700;
+                letter-spacing: -1px;
+                color: #a78bfa;
+            }
+
+            .report-meta .report-time {
+                font-size: 12px;
+                opacity: 0.7;
+                margin-top: 6px;
+            }
+
+            /* Cuerpo */
+            .report-body {
+                padding: 35px 40px;
+            }
+
+            .method-section {
+                margin-bottom: 30px;
+                border: 1px solid #f3f4f6;
+                border-radius: 16px;
+                overflow: hidden;
+            }
+
+            .method-header {
+                background: #f9fafb;
+                padding: 12px 20px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                border-bottom: 1px solid #f3f4f6;
+            }
+
+            .method-header h2 {
+                font-size: 14px;
+                font-weight: 700;
+                color: #374151;
+            }
+
+            /* Tabla de productos (Igual a product-table) */
+            .product-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 0;
+            }
+
+            .product-table thead th {
+                padding: 10px 12px;
+                text-align: left;
+                font-size: 11px;
+                text-transform: uppercase;
+                letter-spacing: 1.5px;
+                color: #6b7280;
+                font-weight: 600;
+                border-bottom: 2px solid #e5e7eb;
+            }
+
+            .product-table tbody td {
+                padding: 12px;
+                font-size: 13px;
+                color: #374151;
+                border-bottom: 1px solid #f3f4f6;
+            }
+
+            .order-id {
+                font-weight: 600;
+                color: #1a1a2e;
+            }
+
+            .order-details {
+                font-size: 11px;
+                color: #6b7280;
+            }
+
+            .order-amount {
+                text-align: right;
+                font-weight: 600;
+                color: #1a1a2e;
+            }
+
+            .method-footer {
+                padding: 12px 20px;
+                background: #f9fafb;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border-top: 1px solid #e5e7eb;
+            }
+
+            .method-footer span:first-child {
+                font-size: 11px;
+                font-weight: 600;
+                color: #6b7280;
+                text-transform: uppercase;
+            }
+
+            .method-footer span:last-child {
+                font-size: 16px;
+                font-weight: 700;
+                color: #1a1a2e;
+            }
+
+            /* Totales (Igual a totals-section y total-final) */
+            .totals-section {
+                border-top: 2px solid #e5e7eb;
+                padding-top: 20px;
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+            }
+
+            .total-final {
+                border: 2px solid #5050508f;
+                background: #a0a0ff56;
+                color: #1a1a2e;
+                padding: 16px 25px;
+                border-radius: 14px;
+                display: flex;
+                align-items: center;
+                gap: 20px;
+                min-width: 300px;
+                justify-content: space-between;
+            }
+
+            .total-final .label-group p:first-child {
+                font-size: 12px;
+                font-weight: 600;
+                opacity: 0.7;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+            }
+
+            .total-final .label-group p:last-child {
+                font-size: 24px;
+                font-weight: 700;
+                color: #1a1a2e;
+            }
+
+            .stats-group {
+                text-align: right;
+            }
+
+            .stats-group p:first-child {
+                font-size: 11px;
+                opacity: 0.6;
+                text-transform: uppercase;
+            }
+
+            .stats-group p:last-child {
+                font-size: 16px;
+                font-weight: 600;
+                color: #1a1a2e;
+            }
+
+            .report-footer {
+                background: #f9fafb;
+                border-top: 1px solid #e5e7eb;
+                padding: 20px 40px;
+                text-align: center;
+                color: #9ca3af;
+                font-size: 12px;
+            }
+
+            .thermal-ticket {
+                display: none !important;
+            }
+        }
+
+        /* ===========================
+           ESTILOS SOLO PARA IMPRIMIR (Idéntico a ticket.ejs)
+           =========================== */
+        @media print {
+            @page {
+                size: 60mm auto;
+                margin: 0;
+            }
+
+            body {
+                font-family: Arial;
+                font-size: 14px;
+                font-weight: 500;
+                margin: 0 auto;
+                padding: 0;
+                width: 58mm;
+                color: #000;
+                background: white;
+            }
+
+            .screen-actions,
+            .report-card {
+                display: none !important;
+            }
+
+            .thermal-ticket {
+                display: block !important;
+                width: 56mm;
+                margin: 0 auto;
+                padding: 0 1mm 1mm 1mm;
+            }
+
+            .t-center {
+                text-align: center;
+            }
+
+            .t-right {
+                text-align: right;
+            }
+
+            .t-logo {
+                max-width: 45mm;
+                height: 45mm;
+                margin: 0 auto 5mm;
+                display: block;
+            }
+
+            .t-divider {
+                border-top: 1px dashed #000;
+                margin: 5mm 0;
+            }
+
+            .t-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 11px;
+            }
+
+            .t-table th,
+            .t-table td {
+                text-align: left;
+                padding: 2px 0;
+            }
+
+            .t-qty {
+                width: 15%;
+                text-align: center;
+            }
+
+            .t-price {
+                width: 25%;
+                text-align: right;
+            }
+
+            .t-total {
+                font-weight: bold;
+                font-size: 14px;
+            }
+
+            .t-bold {
+                font-weight: bold;
+            }
+        }
+    </style>
+</head>
+
+<body onload="<% if (typeof autoPrint !== 'undefined' && autoPrint) { %>window.print()<% } %>">
+
+    <!-- ACCIONES EN PANTALLA -->
+    <div class="screen-actions no-print">
+        <button class="btn-action btn-print" onclick="window.print()">
+            <i data-lucide="printer"></i> Imprimir Reporte Térmico
+        </button>
+        <a href="/cuadre" class="btn-action btn-back">
+            <i data-lucide="arrow-left"></i> Volver al Cuadre
+        </a>
+    </div>
+
+    <!-- REPORTE VISUAL (PANTALLA) -->
+    <div class="report-card no-print">
+        <div class="report-header">
+            <div class="brand">
+                <div class="logo-wrap">
+                    <img src="/images/logo.png" alt="Logo"
+                        onerror="this.outerHTML='<i data-lucide=calculator style=width:30px;height:30px;color:white></i>'">
+                </div>
+                <div>
+                    <h1>Heladería 369</h1>
+                    <p class="tagline">Reporte Detallado — DolcePolaris</p>
+                </div>
+            </div>
+            <div class="report-meta">
+                <p class="report-label">FECHA CIERRE</p>
+                <p class="report-date">
+                    <%= fecha %>
+                </p>
+                <p class="report-time"><i data-lucide="clock"
+                        style="width:14px;height:14px;vertical-align:middle;margin-right:4px;"></i> Generado a las <%=
+                        hora %>
+                </p>
+            </div>
+        </div>
+
+        <div class="report-body">
+            <!-- EFECTIVO -->
+            <div class="method-section">
+                <div class="method-header" style="border-left: 4px solid #9ece6a;">
+                    <i data-lucide="banknote" style="color: #9ece6a; width:16px;"></i>
+                    <h2>Ventas en Efectivo</h2>
+                </div>
+                <table class="product-table">
+                    <thead>
+                        <tr>
+                            <th>Orden</th>
+                            <th style="text-align: right;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (efectivo.length===0) { %>
+                            <tr>
+                                <td colspan="2" style="color: #9ca3af; font-style: italic; text-align: center;">Sin
+                                    registros</td>
+                            </tr>
+                            <% } else { %>
+                                <% efectivo.forEach(s=> { %>
+                                    <tr>
+                                        <td>
+                                            <p class="order-id">Orden #<%= s.id %>
+                                            </p>
+                                            <p class="order-details">Pago Manual • Directo</p>
+                                        </td>
+                                        <td class="order-amount">
+                                            <%= formatCOP(s.total) %>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                                        <% } %>
+                    </tbody>
+                </table>
+                <div class="method-footer">
+                    <span>Subtotal</span>
+                    <span>
+                        <%= formatCOP(totalEfectivo) %>
+                    </span>
+                </div>
+            </div>
+
+            <!-- NEQUI -->
+            <div class="method-section">
+                <div class="method-header" style="border-left: 4px solid #7000FF;">
+                    <i data-lucide="smartphone" style="color: #7000FF; width:16px;"></i>
+                    <h2>Ventas Nequi / App</h2>
+                </div>
+                <table class="product-table">
+                    <thead>
+                        <tr>
+                            <th>Orden / Origen</th>
+                            <th style="text-align: right;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (nequi.length===0) { %>
+                            <tr>
+                                <td colspan="2" style="color: #9ca3af; font-style: italic; text-align: center;">Sin
+                                    registros</td>
+                            </tr>
+                            <% } else { %>
+                                <% nequi.forEach(s=> { %>
+                                    <tr>
+                                        <td>
+                                            <p class="order-id">Orden #<%= s.id %>
+                                            </p>
+                                            <p class="order-details">
+                                                <%= s.banco_origen %> • <%= s.cliente_telefono %>
+                                            </p>
+                                        </td>
+                                        <td class="order-amount">
+                                            <%= formatCOP(s.total) %>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                                        <% } %>
+                    </tbody>
+                </table>
+                <div class="method-footer">
+                    <span>Subtotal</span>
+                    <span>
+                        <%= formatCOP(totalNequi) %>
+                    </span>
+                </div>
+            </div>
+
+            <!-- TARJETAS -->
+            <div class="method-section" style="margin-bottom: 0;">
+                <div class="method-header" style="border-left: 4px solid #3b82f6;">
+                    <i data-lucide="credit-card" style="color: #3b82f6; width:16px;"></i>
+                    <h2>Ventas Tarjeta</h2>
+                </div>
+                <table class="product-table">
+                    <thead>
+                        <tr>
+                            <th>Orden / Tipo</th>
+                            <th style="text-align: right;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (tarjeta.length===0) { %>
+                            <tr>
+                                <td colspan="2" style="color: #9ca3af; font-style: italic; text-align: center;">Sin
+                                    registros</td>
+                            </tr>
+                            <% } else { %>
+                                <% tarjeta.forEach(s=> { %>
+                                    <tr>
+                                        <td>
+                                            <p class="order-id">Orden #<%= s.id %>
+                                            </p>
+                                            <p class="order-details">
+                                                <%= s.tarjeta_tipo %> • Aprobado
+                                            </p>
+                                        </td>
+                                        <td class="order-amount">
+                                            <%= formatCOP(s.total) %>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                                        <% } %>
+                    </tbody>
+                </table>
+                <div class="method-footer">
+                    <span>Subtotal</span>
+                    <span>
+                        <%= formatCOP(totalTarjeta) %>
+                    </span>
+                </div>
+            </div>
+
+            <!-- PAGOS/EGRESOS -->
+            <div class="method-section" style="margin-bottom: 0; margin-top: 30px;">
+                <div class="method-header" style="border-left: 4px solid #ef4444;">
+                    <i data-lucide="minus-circle" style="color: #ef4444; width:16px;"></i>
+                    <h2>Egresos (Pagos a Proveedores)</h2>
+                </div>
+                <table class="product-table">
+                    <thead>
+                        <tr>
+                            <th>Proveedor / Concepto</th>
+                            <th style="text-align: right;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (paymentsToday.length===0) { %>
+                            <tr>
+                                <td colspan="2" style="color: #9ca3af; font-style: italic; text-align: center;">Sin
+                                    registros</td>
+                            </tr>
+                            <% } else { %>
+                                <% paymentsToday.forEach(p=> { %>
+                                    <tr>
+                                        <td>
+                                            <p class="order-id">Recibo #<%= String(p.id).padStart(5, '0' ) %>
+                                            </p>
+                                            <p class="order-details">
+                                                <%= p.proveedor_nombre %> • <%= p.descripcion || 'Sin detalle' %>
+                                            </p>
+                                        </td>
+                                        <td class="order-amount" style="color: #ef4444;">
+                                            - <%= formatCOP(p.total) %>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                                        <% } %>
+                    </tbody>
+                </table>
+                <div class="method-footer">
+                    <span>Subtotal Egresos</span>
+                    <span style="color: #ef4444;">
+                        - <%= formatCOP(totalEgresos) %>
+                    </span>
+                </div>
+            </div>
+
+            <!-- TOTALES -->
+            <div class="totals-section">
+                <!-- Total Ventas Bruto -->
+                <div class="total-final" style="background: rgba(59, 130, 246, 0.1); border-color: #3b82f6; margin-bottom: 10px;">
+                    <div class="label-group">
+                        <p style="color: #3b82f6;">TOTAL VENTAS</p>
+                        <p style="color: #3b82f6;">
+                            <%= formatCOP(totalVentas) %>
+                        </p>
+                    </div>
+                    <div class="stats-group">
+                        <p style="color: #3b82f6;">Transacciones</p>
+                        <p style="color: #3b82f6;">
+                            <%= salesToday.length %> facturas
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Total Egresos -->
+                <div class="total-final" style="background: rgba(239, 68, 68, 0.1); border-color: #ef4444; margin-bottom: 10px;">
+                    <div class="label-group">
+                        <p style="color: #ef4444;">TOTAL EGRESOS</p>
+                        <p style="color: #ef4444;">
+                            - <%= formatCOP(totalEgresos) %>
+                        </p>
+                    </div>
+                    <div class="stats-group">
+                        <p style="color: #ef4444;">Pagos</p>
+                        <p style="color: #ef4444;">
+                            <%= paymentsToday.length %> recibos
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Gran Total -->
+                <div class="total-final">
+                    <div class="label-group">
+                        <p>NETO DEL DÍA (VENTAS - EGRESOS)</p>
+                        <p>
+                            <%= formatCOP(granTotal) %>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="report-footer">
+            <strong>DolcePolaris POS</strong> · ¡Cierre exitoso!
+        </div>
+    </div>
+
+    <!-- TICKET TÉRMICO (Solo impresión - Idéntico a ticket.ejs) -->
+    <div class="thermal-ticket">
+        <div class="t-center">
+            <strong>Heladeria 369</strong><br>
+            CIERRE DE CAJA<br>
+            <%= fecha %> - <%= hora %><br>
+                    --------------------------------
+        </div>
+
+        <div class="t-section"
+            style="display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; font-family:  monospace; ">
+            <span class="t-bold">>>> EFECTIVO <<<<< </span>
+                    <table class="t-table" style="font-size: 15px;">
+                        <% efectivo.forEach(s=> { %>
+                            <tr>
+                                <td>#<%= s.id %>
+                                </td>
+                                <td class="t-right">
+                                    <%= formatCOP(s.total) %>
+                                </td>
+                            </tr>
+                            <% }) %>
+                                <tr class="t-bold">
+                                    <td>SUBTOTAL:</td>
+                                    <td class="t-right">
+                                        <%= formatCOP(totalEfectivo) %>
+                                    </td>
+                                </tr>
+                    </table>
+        </div>
+
+        <div class="t-section">
+            <span class="t-bold">>>> NEQUI / APP <<<<< </span>
+                    <table class="t-table" style="font-size: 15px;">
+                        <% nequi.forEach(s=> { %>
+                            <tr>
+                                <td>#<%= s.id %>-<%= s.banco_origen.substring(0,3) %>
+                                </td>
+                                <td class="t-right">
+                                    <%= formatCOP(s.total) %>
+                                </td>
+                            </tr>
+                            <% }) %>
+                                <tr class="t-bold">
+                                    <td>SUBTOTAL:</td>
+                                    <td class="t-right">
+                                        <%= formatCOP(totalNequi) %>
+                                    </td>
+                                </tr>
+                    </table>
+        </div>
+
+        <div class="t-section">
+            <span class="t-bold">>>> TARJETAS <<<<< </span>
+                    <table class="t-table" style="font-size: 15px;">
+                        <% tarjeta.forEach(s=> { %>
+                            <tr>
+                                <td>#<%= s.id %>-<%= s.tarjeta_tipo.substring(0,3) %>
+                                </td>
+                                <td class="t-right">
+                                    <%= formatCOP(s.total) %>
+                                </td>
+                            </tr>
+                            <% }) %>
+                                <tr class="t-bold">
+                                    <td>SUBTOTAL:</td>
+                                    <td class="t-right">
+                                        <%= formatCOP(totalTarjeta) %>
+                                    </td>
+                                </tr>
+                    </table>
+        </div>
+
+        <div class="t-section">
+            <span class="t-bold">>>> EGRESOS (PROVEEDORES) <<<<< </span>
+                    <table class="t-table" style="font-size: 15px;">
+                        <% paymentsToday.forEach(p=> { %>
+                            <tr>
+                                <td>#<%= String(p.id).padStart(5, '0' ) %> - <%= p.proveedor_nombre.substring(0,8) %>
+                                </td>
+                                <td class="t-right">
+                                    - <%= formatCOP(p.total) %>
+                                </td>
+                            </tr>
+                            <% }) %>
+                                <tr class="t-bold">
+                                    <td>SUBTOTAL:</td>
+                                    <td class="t-right">
+                                        - <%= formatCOP(totalEgresos) %>
+                                    </td>
+                                </tr>
+                    </table>
+        </div>
+
+        <div class="t-divider"></div>
+
+        <table class="t-table">
+            <tr>
+                <td>TOTAL VENTAS:</td>
+                <td class="t-right">
+                    <%= formatCOP(totalVentas) %>
+                </td>
+            </tr>
+            <tr>
+                <td>TOTAL EGRESOS:</td>
+                <td class="t-right">
+                    - <%= formatCOP(totalEgresos) %>
+                </td>
+            </tr>
+            <tr class="t-total">
+                <td>NETO DEL DÍA:</td>
+                <td class="t-right">
+                    <%= formatCOP(granTotal) %>
+                </td>
+            </tr>
+            <tr>
+                <td>Cant. Ventas:</td>
+                <td class="t-right">
+                    <%= salesToday.length %>
+                </td>
+            </tr>
+            <tr>
+                <td>Cant. Pagos:</td>
+                <td class="t-right">
+                    <%= paymentsToday.length %>
+                </td>
+            </tr>
+        </table>
+
+        <div class="t-divider"></div>
+
+        <div class="t-center" style="font-size: 11px;">
+            Soporte Administrativo<br>
+            DolcePolaris POS<br>
+            *** FIN DEL REPORTE ***
+        </div>
+    </div>
+
+</body>
+<script>lucide.createIcons();</script>
+
+</html>

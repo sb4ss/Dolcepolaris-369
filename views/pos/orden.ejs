@@ -1,0 +1,381 @@
+<%- include('../partials/header') %>
+
+    <div class="flex-between">
+        <h2>
+            <%= title %>
+        </h2>
+        <% if (mesa) { %>
+            <span style="color: var(--warning);">Estado: <%= mesa.estado %></span>
+            <% } %>
+    </div>
+
+    <div class="grid-3">
+        <!-- Panel Izquierdo: Agregar Productos -->
+        <div class="card" style="grid-column: span 1;">
+            <h3>Agregar Producto</h3>
+            <form action="/pos/agregar" method="POST">
+                <input type="hidden" name="pedido_id" value="<%= pedido.id %>">
+
+                <label>Producto Seleccionado</label>
+                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <input type="text" id="producto_display" readonly placeholder="Ningún producto seleccionado"
+                        style="background-color: var(--bg-color); cursor: not-allowed; margin-bottom: 0;" required>
+                    <button type="button" class="btn" style="background-color: var(--accent); padding: 5px 15px;"
+                        onclick="document.getElementById('modalProducts').style.display='flex'"><i data-lucide="search"
+                            style="width:18px;height:18px;"></i></button>
+                </div>
+                <input type="hidden" name="producto_id" id="producto_id_oculto" required>
+
+                <label>Cantidad</label>
+                <input type="number" name="cantidad" value="1" min="1" required>
+
+                <button type="submit" class="btn" style="width: 100%; border: 2px solid var(--accent);">Agregar al
+                    Ticket</button>
+            </form>
+        </div>
+
+        <!-- MODAL DE PRODUCTOS -->
+        <div id="modalProducts"
+            style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center;">
+            <div class="card"
+                style="width: 90%; max-width: 600px; height: 80vh; display: flex; flex-direction: column;">
+                <div class="flex-between" style="margin-bottom: 15px;">
+                    <h2 style="margin: 0;">Seleccionar Producto</h2>
+                    <button type="button" class="btn btn-danger"
+                        onclick="document.getElementById('modalProducts').style.display='none'">X</button>
+                </div>
+
+                <input type="text" id="buscadorModal" placeholder="Escribe para buscar un producto..."
+                    autocomplete="off" style="font-size: 1.2rem; padding: 15px;">
+
+                <div style="flex: 1; overflow-y: auto; margin-top: 10px;">
+                    <ul id="listaProductosModal" style="list-style: none; padding: 0; margin: 0;">
+                        <% productos.forEach(p=> { %>
+                            <li class="producto-item-modal" data-id="<%= p.id %>" data-nombre="<%= p.nombre %>"
+                                style="padding: 15px; cursor: pointer; border-bottom: 1px solid var(--border); transition: background-color 0.2s; display: flex; justify-content: space-between; align-items: center;"
+                                onmouseover="this.style.backgroundColor='var(--border)'"
+                                onmouseout="this.style.backgroundColor='transparent'">
+                                <div>
+                                    <strong style="font-size: 1.1rem; color: #fff;">
+                                        <%= p.nombre %>
+                                    </strong><br>
+                                    <small style="color:var(--text-secondary);">
+                                        <%= p.categoria %>
+                                    </small>
+                                </div>
+                                <div style="text-align: right;">
+                                    <span style="color: var(--success); font-weight: bold; font-size: 1.1rem;">
+                                        <%= formatCOP(p.precio) %>
+                                    </span><br>
+                                    <small style="color:var(--text-secondary);">(<%= p.es_preparacion ? 'Prep' : 'Stk: '
+                                            + p.stock %>)</small>
+                                </div>
+                            </li>
+                            <% }) %>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel Derecho: Detalle del Ticket -->
+        <div class="card" style="grid-column: span 2;">
+            <h3>Ticket #<%= pedido.id %>
+            </h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Cant</th>
+                        <th>P.Unit</th>
+                        <th>Subtotal</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (detalles.length===0) { %>
+                        <tr>
+                            <td colspan="5" class="text-center">El ticket está vacío</td>
+                        </tr>
+                        <% } else { %>
+                            <% detalles.forEach(det=> { %>
+                                <tr>
+                                    <td>
+                                        <%= det.nombre %>
+                                    </td>
+                                    <td>
+                                        <%= det.cantidad %>
+                                    </td>
+                                    <td>
+                                        <%= formatCOP(det.precio_unitario) %>
+                                    </td>
+                                    <td>
+                                        <%= formatCOP(det.subtotal) %>
+                                    </td>
+                                    <td>
+                                        <form action="/pos/eliminar" method="POST" style="display:inline;">
+                                            <input type="hidden" name="detalle_id" value="<%= det.id %>">
+                                            <input type="hidden" name="pedido_id" value="<%= pedido.id %>">
+                                            <button type="submit" class="btn btn-danger"
+                                                style="padding: 4px 8px; font-size: 0.8rem;">Quitar</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                <% }) %>
+                                    <% } %>
+                </tbody>
+            </table>
+
+            <div class="text-right" style="margin-top: 20px;">
+                <h2 style="color: var(--success);">TOTAL: <%= formatCOP(pedido.total) %>
+                </h2>                <% if (detalles.length > 0) { %>
+                    <div class="card" style="margin-top: 20px; border: 1px solid var(--border); text-align: left; padding: 20px;">
+                        <h4 style="margin-bottom: 15px; color: var(--text-secondary); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px;">Método de Pago</h4>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px;">
+                            <button type="button" id="btnPagarEfectivo" class="btn active-pay-btn" onclick="setMetodoPago('EFECTIVO')" style="display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 15px; height: auto; border: 1px solid var(--border); background: rgba(255,255,255,0.02);">
+                                <i data-lucide="banknote" style="width: 24px; height: 24px;"></i>
+                                <span style="font-size: 0.75rem;">Efectivo</span>
+                            </button>
+                            <button type="button" id="btnPagarNequi" class="btn" onclick="setMetodoPago('NEQUI')" style="display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 15px; height: auto; border: 1px solid var(--border); background: rgba(255,255,255,0.02);">
+                                <img src="/images/nequi-logo.png" alt="Nequi" style="height: 24px;">
+                                <span style="font-size: 0.75rem;">Nequi</span>
+                            </button>
+                            <button type="button" id="btnPagarTarjeta" class="btn" onclick="setMetodoPago('TARJETA')" style="display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 15px; height: auto; border: 1px solid var(--border); background: rgba(255,255,255,0.02);">
+                                <i data-lucide="credit-card" style="width: 24px; height: 24px;"></i>
+                                <span style="font-size: 0.75rem;">Tarjeta</span>
+                            </button>
+                        </div>
+
+                        <form id="formPagar" action="/pos/pagar" method="POST">
+                            <input type="hidden" name="pedido_id" value="<%= pedido.id %>">
+                            <input type="hidden" name="imprimir" id="imprimir_input" value="1">
+                            <input type="hidden" name="metodo_pago" id="metodo_pago_input" value="<%= pedido.tipo === 'NEQUI' ? 'NEQUI' : (pedido.tipo === 'TARJETA' ? 'TARJETA' : 'EFECTIVO') %>">
+
+                            <!-- CAMPOS NEQUI -->
+                            <div id="sectionNequi" class="payment-section" style="border-top: 1px solid var(--border); padding-top: 15px;">
+                                <h4 style="color: var(--nequi); margin-bottom: 10px;">Información de Pago Nequi</h4>
+                                <p style="font-size: 0.85rem; margin-bottom: 15px;">Enviar a: <strong>Nequi +57 300 9441448</strong></p>
+                                
+                                <label>Número de Teléfono (Cliente)</label>
+                                <input type="text" name="cliente_telefono" id="nequi_phone" placeholder="3xx xxx xxxx" <%= pedido.tipo === 'NEQUI' ? 'required' : '' %>>
+                                
+                                <label>Referencia / Serial de Pago</label>
+                                <input type="text" name="referencia_pago" id="nequi_ref" placeholder="M13990259" <%= pedido.tipo === 'NEQUI' ? 'required' : '' %>>
+                                
+                                <label>Banco Origen</label>
+                                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                                    <input type="text" id="banco_display" name="banco_origen" readonly placeholder="Seleccione banco..." style="cursor: pointer;" onclick="document.getElementById('modalBancos').style.display='flex'" <%= pedido.tipo === 'NEQUI' ? 'required' : '' %>>
+                                    <button type="button" class="btn" style="background-color: var(--nequi); height: 42px;" onclick="document.getElementById('modalBancos').style.display='flex'">
+                                        <i data-lucide="building-2" style="width:18px;height:18px;"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- CAMPOS TARJETA -->
+                            <div id="sectionTarjeta" class="payment-section" style="border-top: 1px solid var(--border); padding-top: 15px;">
+                                <h4 style="color: var(--card-accent); margin-bottom: 15px;">Detalles de Tarjeta</h4>
+                                
+                                <label>Monto a Cobrar</label>
+                                <input type="text" value="<%= formatCOP(pedido.total) %>" readonly style="background: rgba(255,255,255,0.1); font-weight: bold; font-size: 1.2rem;">
+
+                                <label>Tipo de Tarjeta</label>
+                                <select name="tarjeta_tipo" id="tarjeta_tipo" <%= pedido.tipo === 'TARJETA' ? 'required' : '' %>>
+                                    <option value="">Seleccione tipo...</option>
+                                    <option value="Visa">Visa</option>
+                                    <option value="Mastercard">Mastercard</option>
+                                    <option value="Debito">Dédito / Otra</option>
+                                </select>
+                            </div>
+
+                            <button type="button" id="btnSubmitPagar" class="btn btn-success" style="font-size: 1.2rem; padding: 10px 30px; width: 100%; margin-top: 10px;"
+                                onclick="mostrarModalConfirmacion()">
+                                Generar Pago y Facturar
+                            </button>
+                        </form>
+                    </div>
+                <% } %>
+
+                        <!-- MODAL DE SELECCIÓN DE BANCO -->
+                        <div id="modalBancos"
+                            style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:10000; justify-content:center; align-items:center;">
+                            <div class="card"
+                                style="width: 90%; max-width: 400px; max-height: 80vh; display: flex; flex-direction: column;">
+                                <div class="flex-between" style="margin-bottom: 15px;">
+                                    <h3 style="margin: 0;">Seleccionar Banco Origen</h3>
+                                    <button type="button" class="btn btn-danger"
+                                        onclick="document.getElementById('modalBancos').style.display='none'">X</button>
+                                </div>
+                                <div style="flex: 1; overflow-y: auto;">
+                                    <% ['Nequi', 'Bancolombia' , 'Banco de Bogotá' , 'Nu' , 'Davivienda' , 'Efecty'
+                                        , 'Banco Av Villas' , 'BBVA' , 'Banco W' , 'Otro' ].forEach(banco=> { %>
+                                        <div class="banco-item" onclick="seleccionarBanco('<%= banco %>')"
+                                            style="padding: 12px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.2s;"
+                                            onmouseover="this.style.backgroundColor='rgba(112, 0, 255, 0.1)'"
+                                            onmouseout="this.style.backgroundColor='transparent'">
+                                            <%= banco %>
+                                        </div>
+                                        <% }) %>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border);">
+
+                        <form action="/pos/cancelar" method="POST"
+                            onsubmit="return confirm('¿Estás seguro de que deseas cancelar este pedido y liberar la mesa? Esta acción eliminará los productos de este ticket y no se puede deshacer.')">
+                            <input type="hidden" name="pedido_id" value="<%= pedido.id %>">
+                            <input type="hidden" name="mesa_id" value="<%= mesa ? mesa.id : '' %>">
+                            <button type="submit" class="btn btn-danger"
+                                style="padding: 10px 20px; font-size: 0.9rem; opacity: 0.7;">
+                                Cancelar Pedido / Liberar Mesa
+                            </button>
+                        </form>
+
+                        <!-- MODAL DE CONFIRMACIÓN DE IMPRESIÓN -->
+                        <div id="modalConfirmacion"
+                            style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center;">
+                            <div class="card" style="width: 90%; max-width: 400px; text-align: center; padding: 30px;">
+                                <h2 style="margin-bottom: 20px;">Pago Confirmado</h2>
+                                <p style="margin-bottom: 30px; font-size: 1.1rem;">¿Desea generar e imprimir el recibo
+                                    físico para este pedido?</p>
+                                <div style="display: flex; gap: 10px; justify-content: center;">
+                                    <button type="button" class="btn btn-success" onclick="confirmarPago(1)">Sí,
+                                        Imprimir Recibo</button>
+                                    <button type="button" class="btn btn-warning" onclick="confirmarPago(0)">No
+                                        Imprimir</button>
+                                </div>
+                            </div>
+                        </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const buscadorModal = document.getElementById('buscadorModal');
+        const items = document.querySelectorAll('.producto-item-modal');
+        const productoOculto = document.getElementById('producto_id_oculto');
+        const productoDisplay = document.getElementById('producto_display');
+        const modal = document.getElementById('modalProducts');
+
+        // Enfocar el buscador cando se abre el modal
+        const obs = new MutationObserver(function (mutations) {
+            mutations.forEach(function (mutation) {
+                if (modal.style.display === 'flex') {
+                    buscadorModal.value = '';
+                    buscadorModal.focus();
+                    items.forEach(i => i.style.display = 'flex'); // resetear lista
+                }
+            });
+        });
+        obs.observe(modal, { attributes: true, attributeFilter: ['style'] });
+
+        // Filtro en tiempo real dentro del modal
+        buscadorModal.addEventListener('input', function () {
+            const val = this.value.toLowerCase();
+            items.forEach(item => {
+                const nombre = item.getAttribute('data-nombre').toLowerCase();
+                if (nombre.includes(val)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+
+        // Seleccionar producto desde el modal
+        items.forEach(item => {
+            item.addEventListener('click', function () {
+                productoDisplay.value = this.getAttribute('data-nombre');
+                productoOculto.value = this.getAttribute('data-id');
+                modal.style.display = 'none';
+            });
+        });
+
+        // Validar que no se envie el formulario vacio
+        document.querySelector('form[action="/pos/agregar"]').addEventListener('submit', function (e) {
+            if (!productoOculto.value) {
+                e.preventDefault();
+                alert("Por favor selecciona un producto usando el botón de la lupa [buscar] antes de agregarlo al ticket.");
+            }
+        });
+
+        // Lógica para confirmar impresión
+        const modalConfirmacion = document.getElementById('modalConfirmacion');
+        const formPagar = document.getElementById('formPagar');
+        const imprimirInput = document.getElementById('imprimir_input');
+
+        function mostrarModalConfirmacion() {
+            modalConfirmacion.style.display = 'flex';
+        }
+
+        function confirmarPago(imprimirTicket) {
+            imprimirInput.value = imprimirTicket; // 1 = sí, 0 = no
+            modalConfirmacion.style.display = 'none';
+            formPagar.submit();
+        }
+
+        function seleccionarBanco(nombre) {
+            document.getElementById('banco_display').value = nombre;
+            document.getElementById('modalBancos').style.display = 'none';
+        }
+
+        function setMetodoPago(metodo) {
+            const input = document.getElementById('metodo_pago_input');
+            const secNequi = document.getElementById('sectionNequi');
+            const secTarjeta = document.getElementById('sectionTarjeta');
+            const btnEfectivo = document.getElementById('btnPagarEfectivo');
+            const btnNequi = document.getElementById('btnPagarNequi');
+            const btnTarjeta = document.getElementById('btnPagarTarjeta');
+            const btnSubmit = document.getElementById('btnSubmitPagar');
+
+            // Reset
+            input.value = metodo;
+            [secNequi, secTarjeta].forEach(s => s.style.display = 'none');
+            [btnEfectivo, btnNequi, btnTarjeta].forEach(b => {
+                b.classList.remove('active-pay-btn');
+                b.style.borderColor = 'var(--border)';
+                b.style.background = 'rgba(255,255,255,0.02)';
+            });
+
+            // Requeridos dinámicos
+            document.getElementById('nequi_phone').required = false;
+            document.getElementById('nequi_ref').required = false;
+            document.getElementById('banco_display').required = false;
+            document.getElementById('tarjeta_tipo').required = false;
+
+            if (metodo === 'EFECTIVO') {
+                btnEfectivo.classList.add('active-pay-btn');
+                btnEfectivo.style.borderColor = 'var(--success)';
+                btnSubmit.innerText = 'Generar Pago y Facturar (Efectivo)';
+                btnSubmit.style.backgroundColor = 'var(--success)';
+            } else if (metodo === 'NEQUI') {
+                secNequi.style.display = 'block';
+                btnNequi.classList.add('active-pay-btn');
+                btnNequi.style.borderColor = 'var(--nequi)';
+                btnNequi.style.background = 'rgba(112, 0, 255, 0.05)';
+                document.getElementById('nequi_phone').required = true;
+                document.getElementById('nequi_ref').required = true;
+                document.getElementById('banco_display').required = true;
+                btnSubmit.innerText = 'Confirmar Transferencia y Facturar';
+                btnSubmit.style.backgroundColor = 'var(--nequi)';
+            } else if (metodo === 'TARJETA') {
+                secTarjeta.style.display = 'block';
+                btnTarjeta.classList.add('active-pay-btn');
+                btnTarjeta.style.borderColor = '#3b82f6';
+                btnTarjeta.style.background = 'rgba(59, 130, 246, 0.05)';
+                document.getElementById('tarjeta_tipo').required = true;
+                btnSubmit.innerText = 'Confirmar Venta con Tarjeta';
+                btnSubmit.style.backgroundColor = '#3b82f6';
+            }
+        }
+
+        // Inicializar según tipo de pedido
+        window.onload = function() {
+            const tipo = "<%= pedido.tipo %>";
+            if(tipo === 'NEQUI') setMetodoPago('NEQUI');
+            else if(tipo === 'TARJETA') setMetodoPago('TARJETA');
+            else setMetodoPago('EFECTIVO');
+        };
+    </script>
+
+    <%- include('../partials/footer') %>

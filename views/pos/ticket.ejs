@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Factura #<%= pedido.id %> - Heladería 369</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="/lucide.min.js"></script>
+    <style>
+        /* ===========================
+           ESTILOS SOLO PARA PANTALLA
+           =========================== */
+        @media screen {
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                font-family: 'Inter', Arial, sans-serif;
+                background: #1a1b26;
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                padding: 30px 20px;
+                color: #e0e0e0;
+            }
+
+            /* Barra de acciones */
+            .screen-actions {
+
+                display: flex;
+                gap: 12px;
+                margin-bottom: 30px;
+                width: 100%;
+                max-width: 680px;
+            }
+
+            .btn-action {
+                flex: 1;
+                padding: 12px 20px;
+                border: none;
+                border-radius: 10px;
+                font-size: 15px;
+                font-weight: 600;
+                cursor: pointer;
+                text-align: center;
+                text-decoration: none;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                transition: all 0.2s ease;
+                font-family: inherit;
+            }
+
+            .btn-print {
+                background-color: #9ece6a;
+                color: #151b0f;
+            }
+
+            .btn-back {
+                background-color: #6a99ce;
+                color: #151b0f;
+            }
+
+
+            /* Tarjeta de factura visual */
+            .invoice-card {
+                border-top: 20px solid #1a1a2e;
+                width: 100%;
+                max-width: 680px;
+                background: #ffffff;
+                border-radius: 20px;
+                overflow: hidden;
+                box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+                color: #1a1a2e;
+            }
+
+            /* Cabecera de la factura */
+            .invoice-header {
+                background: #1a1a2e;
+                color: white;
+                padding: 35px 40px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .invoice-header .brand {
+                display: flex;
+                align-items: center;
+                gap: 18px;
+            }
+
+            .invoice-header .logo-wrap {
+                width: 65px;
+                height: 65px;
+                border-radius: 15px;
+                background: rgba(255, 255, 255, 0.459);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                overflow: hidden;
+            }
+
+            .invoice-header .logo-wrap img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+            }
+
+            .invoice-header h1 {
+                font-size: 22px;
+                font-weight: 700;
+                letter-spacing: -0.5px;
+            }
+
+            .invoice-header .tagline {
+                font-size: 12px;
+                opacity: 0.6;
+                margin-top: 3px;
+            }
+
+            .invoice-meta {
+                text-align: right;
+            }
+
+            .invoice-meta .invoice-num {
+                font-size: 28px;
+                font-weight: 700;
+                letter-spacing: -1px;
+                color: #a78bfa;
+            }
+
+            .invoice-meta .invoice-label {
+                font-size: 11px;
+                text-transform: uppercase;
+                letter-spacing: 2px;
+                opacity: 0.5;
+                margin-bottom: 4px;
+            }
+
+            .invoice-meta .invoice-date {
+                font-size: 12px;
+                opacity: 0.7;
+                margin-top: 6px;
+            }
+
+            .invoice-meta .invoice-type {
+                font-size: 12px;
+                opacity: 0.7;
+            }
+
+            /* Body de la factura */
+            .invoice-body {
+                padding: 35px 40px;
+            }
+
+            /* Estado */
+            .status-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                background: #d1fae5;
+                color: #065f46;
+                padding: 6px 14px;
+                border-radius: 20px;
+                font-size: 12px;
+                font-weight: 600;
+                margin-bottom: 30px;
+            }
+
+            .status-dot {
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: #059669;
+            }
+
+            /* Tabla de productos */
+            .product-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 25px;
+            }
+
+            .product-table thead tr {
+                border-bottom: 2px solid #e5e7eb;
+            }
+
+            .product-table thead th {
+                padding: 10px 12px;
+                text-align: left;
+                font-size: 11px;
+                text-transform: uppercase;
+                letter-spacing: 1.5px;
+                color: #6b7280;
+                font-weight: 600;
+            }
+
+            .product-table thead th:last-child {
+                text-align: right;
+            }
+
+            .product-table tbody tr {
+                border-bottom: 1px solid #f3f4f6;
+                transition: background 0.15s;
+            }
+
+            .product-table tbody tr:hover {
+                background: #f9fafb;
+            }
+
+            .product-table tbody td {
+                padding: 14px 12px;
+                font-size: 14px;
+                color: #374151;
+            }
+
+            .product-table tbody td:last-child {
+                text-align: right;
+                font-weight: 600;
+                color: #1a1a2e;
+            }
+
+            .product-name {
+                font-weight: 600;
+                color: #1a1a2e;
+            }
+
+            .product-qty {
+                width: 60px;
+                text-align: center;
+                background: #f3f4f6;
+                border-radius: 6px;
+                padding: 4px 8px;
+                font-size: 13px;
+                font-weight: 700;
+                color: #374151;
+                display: inline-block;
+            }
+
+            /* Totales */
+            .totals-section {
+                border-top: 2px solid #e5e7eb;
+                padding-top: 20px;
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 10px;
+            }
+
+            .total-final {
+                border: 2px solid #5050508f;
+                background: #a0a0ff56;
+                color: #1a1a2e;
+                padding: 16px 25px;
+                border-radius: 14px;
+                display: flex;
+                align-items: center;
+                gap: 20px;
+                min-width: 260px;
+                justify-content: space-between;
+            }
+
+            .total-final .label {
+                font-size: 13px;
+                font-weight: 600;
+                opacity: 0.7;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+            }
+
+            .total-final .amount {
+                font-size: 22px;
+                font-weight: 700;
+                color: #1a1a2e;
+            }
+
+            /* Footer de la factura */
+            .invoice-footer {
+                background: #f9fafb;
+                border-top: 1px solid #e5e7eb;
+                padding: 20px 40px;
+                text-align: center;
+                color: #9ca3af;
+                font-size: 12px;
+            }
+
+            .invoice-footer strong {
+                color: #6b7280;
+            }
+
+            /* Ocultar el ticket térmico en pantalla */
+            .thermal-ticket {
+                display: none !important;
+            }
+        }
+
+        /* ===========================
+           ESTILOS SOLO PARA IMPRIMIR
+           =========================== */
+        @media print {
+            @page {
+                size: 60mm auto;
+                margin: 0;
+            }
+
+            body {
+                font-family: Arial;
+                font-size: 14px;
+                font-weight: 500;
+                margin: 0 auto;
+                padding: 0;
+                width: 58mm;
+                color: #000;
+                background: white;
+            }
+
+            /* Ocultar todo lo visual de pantalla */
+            .invoice-card,
+            .screen-actions {
+                display: none !important;
+            }
+
+            /* Mostrar solo el ticket térmico */
+            .thermal-ticket {
+                display: block !important;
+                width: 56mm;
+                margin: 0 auto;
+                padding: 0 1mm 1mm 1mm;
+            }
+
+            .t-center {
+                text-align: center;
+            }
+
+            .t-right {
+                text-align: right;
+            }
+
+            .t-logo {
+                max-width: 45mm;
+                height: 45mm;
+                margin: 0 auto 5mm;
+                display: block;
+            }
+
+            .t-divider {
+                border-top: 1px dashed #000;
+                margin: 5mm 0;
+            }
+
+            .t-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 11px;
+            }
+
+            .t-table th,
+            .t-table td {
+                text-align: left;
+                padding: 2px 0;
+            }
+
+            .t-qty {
+                width: 15%;
+                text-align: center;
+            }
+
+            .t-price {
+                width: 25%;
+                text-align: right;
+            }
+
+            .t-total {
+                font-weight: bold;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body onload="window.print()">
+
+    <!-- ============================
+         DISEÑO VISUAL (Solo pantalla)
+         ============================ -->
+    <div class="screen-actions no-print">
+        <button class="btn-action btn-print" onclick="window.print()"><i data-lucide="printer"
+                style="width:18px;height:18px;vertical-align:middle;margin-right:6px;"></i>Imprimir Recibo
+            Térmico</button>
+        <a href="/pos" class="btn-action btn-back"><i data-lucide="circle-check"
+                style="width:18px;height:18px;vertical-align:middle;margin-right:6px;"></i>Volver al sistema</a>
+    </div>
+
+    <div class="invoice-card no-print">
+        <!-- Cabecera -->
+        <div class="invoice-header">
+            <div class="brand">
+                <div class="logo-wrap">
+                    <img src="/images/logo.png" alt="Logo"
+                        onerror="this.parentElement.innerHTML='<i data-lucide=ice-cream-cone style=width:40px;height:40px></i>'">
+                </div>
+                <div>
+                    <h1>Heladería 369</h1>
+                    <p class="tagline">Punto de Venta — DolcePolaris</p>
+                </div>
+            </div>
+            <div class="invoice-meta">
+                <p class="invoice-label">Factura</p>
+                <p class="invoice-num">#<%= pedido.id %>
+                </p>
+                <p class="invoice-date"><i data-lucide="calendar"
+                        style="width:14px;height:14px;vertical-align:middle;margin-right:4px;"></i>
+                    <%= new Date(pedido.fecha ? pedido.fecha + 'Z' : Date.now()).toLocaleString('es-CO', {
+                        timeZone: 'America/Bogota' }) %>
+                </p>
+                <p class="invoice-type">
+                    <% if (mesa) { %>
+                        <i data-lucide="armchair"
+                            style="width:14px;height:14px;vertical-align:middle;margin-right:4px;"></i>Mesa #<%=
+                            mesa.numero %>
+                            <% } else { %>
+                                <i data-lucide="receipt"
+                                    style="width:14px;height:14px;vertical-align:middle;margin-right:4px;"></i>Público
+                                General
+                                <% } %>
+                </p>
+            </div>
+        </div>
+
+        <!-- Cuerpo -->
+        <div class="invoice-body">
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                Pago Recibido · Completado
+                <% if (pedido.metodo_pago==='NEQUI' ) { %>
+                    <span style="margin-left: 10px; color: var(--nequi); font-weight: bold;">(NEQUI)</span>
+                    <% } else if (pedido.metodo_pago==='TARJETA' ) { %>
+                        <span style="margin-left: 10px; color: #3b82f6; font-weight: bold;">(TARJETA)</span>
+                        <% } %>
+            </div>
+
+            <% if (pedido.metodo_pago==='NEQUI' ) { %>
+                <div
+                    style="background: #fdf2ff; border: 1px solid #7000FF; padding: 15px; border-radius: 12px; margin-bottom: 25px;">
+                    <h4 style="color: #7000FF; font-size: 13px; margin-bottom: 8px; text-transform: uppercase;">Detalles
+                        de Transferencia</h4>
+                    <p style="font-size: 14px; margin: 4px 0;"><strong>Banco Origen:</strong>
+                        <%= pedido.banco_origen %>
+                    </p>
+                    <p style="font-size: 14px; margin: 4px 0;"><strong>Teléfono:</strong>
+                        <%= pedido.cliente_telefono %>
+                    </p>
+                    <p style="font-size: 14px; margin: 4px 0;"><strong>Referencia/Serial:</strong>
+                        <%= pedido.referencia_pago %>
+                    </p>
+                    <p style="font-size: 12px; margin-top: 8px; color: #6b7280;">Enviado a: Nequi 300 9441448</p>
+                </div>
+                <% } else if (pedido.metodo_pago==='TARJETA' ) { %>
+                    <div
+                        style="background: #eff6ff; border: 1px solid #3b82f6; padding: 15px; border-radius: 12px; margin-bottom: 25px;">
+                        <h4 style="color: #3b82f6; font-size: 13px; margin-bottom: 8px; text-transform: uppercase;">Pago
+                            con Tarjeta</h4>
+                        <p style="font-size: 14px; margin: 4px 0;"><strong>Franquicia:</strong>
+                            <%= pedido.tarjeta_tipo %>
+                        </p>
+                        <p style="font-size: 14px; margin: 4px 0;"><strong>Estado:</strong> Aprobado</p>
+                    </div>
+                    <% } %>
+
+                        <table class="product-table">
+                            <thead>
+                                <tr>
+                                    <th>Cant</th>
+                                    <th>Descripción</th>
+                                    <th>P. Unitario</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% detalles.forEach(det=> { %>
+                                    <tr>
+                                        <td><span class="product-qty">
+                                                <%= det.cantidad %>
+                                            </span></td>
+                                        <td><span class="product-name">
+                                                <%= det.nombre %>
+                                            </span></td>
+                                        <td>
+                                            <%= formatCOP(det.precio_unitario) %>
+                                        </td>
+                                        <td>
+                                            <%= formatCOP(det.subtotal) %>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                            </tbody>
+                        </table>
+
+                        <div class="totals-section">
+                            <div class="total-final">
+                                <span class="label">Total Pagado</span>
+                                <span class="amount">
+                                    <%= formatCOP(pedido.total) %>
+                                </span>
+                            </div>
+                        </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="invoice-footer">
+            <strong>¡Gracias por su compra!</strong> · Heladería 369 · Sistema DolcePolaris
+        </div>
+    </div>
+
+    <!-- ============================
+         TICKET TÉRMICO (Solo impresión)
+         ============================ -->
+    <div class="thermal-ticket">
+        <img src="/images/logo.png" alt="Logo" class="t-logo" onerror="this.style.display='none'">
+
+        <div class="t-center">
+            <strong>Heladeria 369</strong><br>
+            Ticket #<%= pedido.id %><br>
+                <%= new Date(pedido.fecha ? pedido.fecha + 'Z' : Date.now()).toLocaleString('es-CO', {
+                    timeZone: 'America/Bogota' }) %><br>
+                    <% if (mesa) { %>Mesa: <%= mesa.numero %>
+                            <% } else { %>Publico General<% } %>
+        </div>
+
+        <div class="t-divider"></div>
+
+        <table class="t-table">
+            <thead>
+                <tr>
+                    <th class="t-qty">Cant</th>
+                    <th>Producto</th>
+                    <th class="t-price">Sub</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% detalles.forEach(det=> { %>
+                    <tr>
+                        <td class="t-qty">
+                            <%= det.cantidad %>
+                        </td>
+                        <td>
+                            <%= det.nombre %>
+                        </td>
+                        <td class="t-price">
+                            <%= formatCOP(det.subtotal) %>
+                        </td>
+                    </tr>
+                    <% }) %>
+            </tbody>
+        </table>
+
+        <div class="t-divider"></div>
+
+        <table class="t-table">
+            <tr class="t-total">
+                <td>TOTAL:</td>
+                <td class="t-right">
+                    <%= formatCOP(pedido.total) %>
+                </td>
+            </tr>
+        </table>
+
+        <% if (pedido.metodo_pago==='NEQUI' ) { %>
+            <div style="font-size: 10px; margin-top: 3mm;">
+                PAGO: NEQUI (Transferencia)<br>
+                Banco: <%= pedido.banco_origen %><br>
+                    Tel: <%= pedido.cliente_telefono %><br>
+                        Ref: <%= pedido.referencia_pago %>
+            </div>
+            <% } else if (pedido.metodo_pago==='TARJETA' ) { %>
+                <div style="font-size: 10px; margin-top: 3mm;">
+                    PAGO: TARJETA<br>
+                    Tipo: <%= pedido.tarjeta_tipo %><br>
+                        Estado: APROBADO
+                </div>
+                <% } %>
+
+                    <div class="t-divider"></div>
+
+                    <div class="t-center">
+                        Gracias por su compra!<br>
+                        Vuelva pronto
+                    </div>
+    </div>
+
+</body>
+<script>lucide.createIcons();</script>
+
+</html>

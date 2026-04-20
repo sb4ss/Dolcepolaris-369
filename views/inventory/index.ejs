@@ -1,0 +1,88 @@
+<%- include('../partials/header') %>
+
+    <h2>Gestión de Productos (Inventario)</h2>
+
+    <div class="card" style="margin-bottom: 20px;">
+        <h3>Agregar Nuevo Producto</h3>
+        <form action="/inventory/crear" method="POST"
+            style="display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;">
+            <div>
+                <label>Nombre</label><br>
+                <input type="text" name="nombre" required>
+            </div>
+            <div>
+                <label>Categoría</label><br>
+                <input type="text" name="categoria" placeholder="Ej. Helados" required>
+            </div>
+            <div>
+                <label>Precio</label><br>
+                <input type="number" name="precio" required>
+            </div>
+            <div>
+                <label>Stock</label><br>
+                <input type="number" name="stock" value="0">
+            </div>
+            <div>
+                <label>
+                    <input type="checkbox" name="es_preparacion">
+                    Es Preparación (No usa stock)
+                </label>
+            </div>
+            <button type="submit" class="btn btn-success" style="margin-bottom: 2px;">Guardar</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="border-bottom: 2px solid #ccc;">
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Categoría</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Tipo</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% productos.forEach(p=> { %>
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 10px 0;">
+                            <%= p.id %>
+                        </td>
+                        <td>
+                            <%= p.nombre %>
+                        </td>
+                        <td>
+                            <%= p.categoria %>
+                        </td>
+                        <td>
+                            <%= formatCOP(p.precio) %>
+                        </td>
+                        <td>
+                            <%= p.stock %>
+                        </td>
+                        <td>
+                            <% if(p.es_preparacion) { %>
+                                <span
+                                    style="background: #17a2b8; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.8rem;">Preparación</span>
+                                <% } else { %>
+                                    <span
+                                        style="background: #28a745; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.8rem;">Físico</span>
+                                    <% } %>
+                        </td>
+                        <td>
+                            <form action="/inventory/eliminar" method="POST"
+                                onsubmit="return confirm('¿Seguro que deseas eliminar este producto?');">
+                                <input type="hidden" name="id" value="<%= p.id %>">
+                                <button type="submit" class="btn btn-danger" style="padding: 4px 8px;">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <% }) %>
+            </tbody>
+        </table>
+    </div>
+
+    <%- include('../partials/footer') %>

@@ -1,0 +1,179 @@
+<%- include('../partials/header') %>
+
+<div class="card" style="margin-bottom: 30px; text-align: center; padding: 40px 20px;">
+    <h2 style="margin: 0 0 10px 0; color: #fff; font-size: 1.8rem;">Módulo de Proveedores</h2>
+    <p style="color: var(--text-secondary); font-size: 1rem;">Seleccione una acción para gestionar sus proveedores y pagos.</p>
+</div>
+
+<div class="grid-3" style="gap: 25px;">
+    <!-- Botón 1: Registrar Pago -->
+    <button onclick="abrirModalPago()" class="card-btn" style="background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);">
+        <div class="icon-wrap">
+            <i data-lucide="dollar-sign" style="width: 40px; height: 40px;"></i>
+        </div>
+        <div class="content">
+            <h3>Registrar Pago</h3>
+            <p>Pagar facturas o insumos</p>
+        </div>
+    </button>
+
+    <!-- Botón 2: Registrar Proveedor -->
+    <button onclick="document.getElementById('modalProveedor').style.display='flex'" class="card-btn" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+        <div class="icon-wrap">
+            <i data-lucide="user-plus" style="width: 40px; height: 40px;"></i>
+        </div>
+        <div class="content">
+            <h3>Nuevo Proveedor</h3>
+            <p>Agregar a la lista de contactos</p>
+        </div>
+    </button>
+
+    <!-- Botón 3: Historial -->
+    <a href="/providers/payments" class="card-btn" style="background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%); text-decoration: none;">
+        <div class="icon-wrap">
+            <i data-lucide="history" style="width: 40px; height: 40px;"></i>
+        </div>
+        <div class="content">
+            <h3>Ver Historial</h3>
+            <p>Consultar pagos anteriores</p>
+        </div>
+    </a>
+</div>
+
+<!-- Modal Selección de Proveedor y Registro de Pago -->
+<div id="modalPago" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:9999; justify-content:center; align-items:center;">
+    <div class="card" style="width: 95%; max-width: 500px; max-height: 90vh; display: flex; flex-direction: column; border: 1px solid var(--border);">
+        <div id="step-1">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="margin: 0; color: var(--accent);">Seleccionar Proveedor</h2>
+                <button onclick="cerrarModalPago()" style="background:transparent; border:none; color:var(--text-secondary); cursor:pointer;"><i data-lucide="x"></i></button>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <input type="text" id="buscarProveedor" onkeyup="filtrarProveedores()" placeholder="Buscar proveedor por nombre..." style="width: 100%; padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: #fff;">
+            </div>
+            <div id="listaProveedores" style="max-height: 350px; overflow-y: auto; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                <% proveedores.forEach(p => { %>
+                    <div class="proveedor-item" onclick="seleccionarProveedor('<%= p.id %>', '<%= p.nombre %>')" 
+                         style="padding: 15px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.2s;">
+                        <strong style="color: #fff; font-size: 1.1rem;"><%= p.nombre %></strong>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">
+                            <i data-lucide="phone" style="width:12px; height:12px; vertical-align:middle; margin-right:5px;"></i><%= p.telefono || 'N/A' %>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
+
+        <div id="step-2" style="display: none;">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+                <button onclick="volverStep1()" style="background:transparent; border:none; color:var(--accent); cursor:pointer;"><i data-lucide="arrow-left"></i></button>
+                <h2 style="margin: 0;">Registro de Pago</h2>
+            </div>
+            <form action="/providers/payments/crear" method="POST" style="display: grid; gap: 15px;">
+                <input type="hidden" name="proveedor_id" id="formProveedorId">
+                <div style="background: rgba(167, 139, 250, 0.08); padding: 15px; border-radius: 12px; border-left: 4px solid var(--accent);">
+                    <small style="display: block; opacity: 0.6; text-transform: uppercase; letter-spacing: 1px;">Proveedor</small>
+                    <strong id="labelProveedorNombre" style="color: #fff; font-size: 1.3rem;"></strong>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-size: 0.9rem; color: var(--text-secondary);">Descripción / Detalle</label>
+                    <textarea name="descripcion" placeholder="Ej: Pago de factura, compra de leche..." style="width: 100%; padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: #fff; min-height: 100px;"></textarea>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-size: 0.9rem; color: var(--text-secondary);">Monto Total</label>
+                    <input type="number" name="total" min="1" required placeholder="0" style="width: 100%; padding: 15px; background: var(--bg); border: 1px solid var(--accent); border-radius: 10px; color: var(--accent); font-weight: 800; font-size: 1.5rem;">
+                </div>
+                <button type="submit" class="btn btn-success" style="padding: 18px; font-weight: bold; font-size: 1.1rem; border-radius: 12px; margin-top: 10px; box-shadow: 0 10px 20px rgba(16, 185, 129, 0.2);">
+                    <i data-lucide="printer" style="width:20px; vertical-align:middle; margin-right:8px;"></i> Guardar e Imprimir Factura
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nuevo Proveedor -->
+<div id="modalProveedor" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:9999; justify-content:center; align-items:center;">
+    <div class="card" style="width: 90%; max-width: 450px; border: 1px solid var(--border);">
+        <h2 style="margin-top: 0; color: var(--success);">Nuevo Proveedor</h2>
+        <form action="/providers/crear" method="POST" style="display: grid; gap: 15px;">
+            <div>
+                <label style="display: block; margin-bottom: 5px;">Nombre del Proveedor</label>
+                <input type="text" name="nombre" required style="width: 100%; padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: #fff;">
+            </div>
+            <div>
+                <label style="display: block; margin-bottom: 5px;">Teléfono</label>
+                <input type="text" name="telefono" style="width: 100%; padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: #fff;">
+            </div>
+            <div>
+                <label style="display: block; margin-bottom: 5px;">Dirección</label>
+                <input type="text" name="direccion" style="width: 100%; padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: #fff;">
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <button type="button" class="btn" style="flex: 1;" onclick="document.getElementById('modalProveedor').style.display='none'">Cancelar</button>
+                <button type="submit" class="btn btn-success" style="flex: 1;">Registrar Proveedor</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .card-btn {
+        border: none;
+        border-radius: 20px;
+        padding: 40px 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        color: white;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card-btn:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+    }
+    .card-btn .icon-wrap {
+        background: rgba(255,255,255,0.2);
+        padding: 20px;
+        border-radius: 50%;
+    }
+    .card-btn h3 { margin: 0; font-size: 1.4rem; }
+    .card-btn p { margin: 0; opacity: 0.8; font-size: 0.9rem; }
+
+    .proveedor-item:hover { background: rgba(167, 139, 250, 0.1); }
+</style>
+
+<script>
+    function abrirModalPago() {
+        document.getElementById('modalPago').style.display = 'flex';
+        volverStep1();
+    }
+    function cerrarModalPago() {
+        document.getElementById('modalPago').style.display = 'none';
+    }
+    function seleccionarProveedor(id, nombre) {
+        document.getElementById('formProveedorId').value = id;
+        document.getElementById('labelProveedorNombre').innerText = nombre;
+        document.getElementById('step-1').style.display = 'none';
+        document.getElementById('step-2').style.display = 'block';
+        lucide.createIcons();
+    }
+    function volverStep1() {
+        document.getElementById('step-1').style.display = 'block';
+        document.getElementById('step-2').style.display = 'none';
+        lucide.createIcons();
+    }
+    function filtrarProveedores() {
+        const input = document.getElementById('buscarProveedor');
+        const filter = input.value.toUpperCase();
+        const lista = document.getElementById('listaProveedores');
+        const items = lista.getElementsByClassName('proveedor-item');
+        for (let i = 0; i < items.length; i++) {
+            const txtValue = items[i].textContent || items[i].innerText;
+            items[i].style.display = txtValue.toUpperCase().indexOf(filter) > -1 ? "" : "none";
+        }
+    }
+</script>
+
+<%- include('../partials/footer') %>

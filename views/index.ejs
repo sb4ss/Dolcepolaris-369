@@ -1,0 +1,412 @@
+<%- include('partials/header') %>
+
+    <div class="card"
+        style="margin-bottom: 20px; display: flex; flex-direction: row; gap: 20px; align-items: center; background: linear-gradient(135deg, var(--card-bg) 0%, #1e2235 100%); border: 1px solid var(--border); position: relative;">
+
+        <!-- Botón Configuración (Engranaje) -->
+        <button onclick="document.getElementById('modalConfig').style.display='flex'"
+            style="position: absolute; top: 15px; right: 150px; background: transparent; border: none; color: var(--text-secondary); cursor: pointer; transition: color 0.2s;"
+            onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text-secondary)'">
+            <i data-lucide="settings" style="width:24px; height:24px;"></i>
+        </button>
+
+        <div style="flex: 1; padding: 10px 20px;">
+            <div id="reloj-container" style="margin-bottom: 5px;">
+                <span id="txt-fecha"
+                    style="color: var(--accent); font-size: 0.9rem; font-weight: 500; display: block;">Cargando
+                    fecha...</span>
+                <span id="txt-hora"
+                    style="color: #fff; font-size: 2.2rem; font-weight: 700; font-family: 'Courier New', Courier, monospace;">00:00:00</span>
+            </div>
+            <h2 style="margin: 0; color: #fff; font-size: 1.4rem;">Panel de Control</h2>
+            <p style="color: var(--text-secondary); font-size: 0.85rem;">Bienvenido, <strong>
+                    <%= user.username %>
+                </strong> (<%= user.role %>)</p>
+        </div>
+
+        <div style="display: flex; gap: 10px; padding-right: 20px;">
+            <a href="/logout" class="btn" title="Cerrar Sesión"
+                style="background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.2); padding: 12px; border-radius: 10px;">
+                <i data-lucide="log-out" style="width:20px;height:20px;"></i>
+            </a>
+            <a href="/cuadre" class="btn"
+                style="display: flex; align-items: center; justify-content: center; font-weight: bold; background-color: var(--accent); color: #1a1b26; border: none; padding: 12px 20px; border-radius: 10px;">
+                <i data-lucide="calculator" style="width:18px;height:18px;margin-right:8px;"></i>
+                Cuadre Diario
+            </a>
+        </div>
+    </div>
+
+    <!-- MÉTRICAS MENSUALES / ESTADÍSTICAS -->
+    <div class="grid-3" style="margin-bottom: 20px;">
+        <div class="card"
+            style="text-align: left; border: 1px solid var(--border); padding: 20px; position: relative; overflow: hidden;">
+            <div style="position: absolute; right: -10px; top: -10px; opacity: 0.05;">
+                <i data-lucide="calendar" style="width: 80px; height: 80px; color: #fff;"></i>
+            </div>
+            <h3
+                style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">
+                Ventas del Mes</h3>
+            <div style="font-size: 1.6rem; font-weight: 700; color: var(--accent);">
+                <%= formatCOP(totalSalesMonth) %>
+            </div>
+            <p style="font-size: 0.75rem; color: var(--success); margin-top: 5px;"><i data-lucide="trending-up"
+                    style="width:12px; height:12px; vertical-align: middle;"></i> Acumulado mensual</p>
+        </div>
+
+        <div class="card"
+            style="text-align: left; border: 1px solid var(--border); padding: 20px; position: relative; overflow: hidden;">
+            <div style="position: absolute; right: -10px; top: -10px; opacity: 0.05;">
+                <i data-lucide="confectionery" style="width: 80px; height: 80px; color: #fff;"></i>
+            </div>
+            <h3
+                style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">
+                Top Producto</h3>
+            <div style="font-size: 1.4rem; font-weight: 700; color: #fff;">
+                <%= topProduct %>
+            </div>
+            <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 5px;">Vendidos: <strong>
+                    <%= topProductQty %>
+                </strong> unidades</p>
+        </div>
+
+        <div class="card"
+            style="text-align: left; border: 1px solid var(--border); padding: 20px; position: relative; overflow: hidden;">
+            <div style="position: absolute; right: -10px; top: -10px; opacity: 0.05;">
+                <i data-lucide="clock-4" style="width: 80px; height: 80px; color: #fff;"></i>
+            </div>
+            <h3
+                style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">
+                Hora Pico</h3>
+            <div style="font-size: 1.6rem; font-weight: 700; color: var(--warning);">
+                <%= peakHour %>
+            </div>
+            <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 5px;">Mayor flujo de pedidos</p>
+        </div>
+    </div>
+
+    <div class="grid-3">
+        <!-- Ventas Realizadas -->
+        <div class="card"
+            style="text-align: center; border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: center; padding: 30px; background: rgba(122, 162, 247, 0.02);">
+            <i data-lucide="shopping-bag" style="width: 24px; color: var(--accent); margin: 0 auto 10px;"></i>
+            <h3 style="color: var(--text-primary); font-size: 0.9rem; margin-bottom: 5px;">Ventas (Hoy)</h3>
+            <div style="font-size: 2.22rem; font-weight: 800; color: var(--accent); margin: 0;">
+                <%= salesCount %>
+            </div>
+        </div>
+
+        <!-- Total Ingresos -->
+        <div class="card"
+            style="text-align: center; border: 1px solid var(--success); display: flex; flex-direction: column; justify-content: center; padding: 30px; background-color: rgba(158, 206, 106, 0.05);">
+            <i data-lucide="dollar-sign" style="width: 24px; color: var(--success); margin: 0 auto 10px;"></i>
+            <h3 style="color: var(--success); font-size: 0.9rem; margin-bottom: 5px;">Ingresos (Hoy)</h3>
+            <div style="font-size: 2.2rem; font-weight: 800; color: var(--success); margin: 0;">
+                <%= formatCOP(totalSales) %>
+            </div>
+        </div>
+
+        <!-- Acceso Rápido -->
+        <div class="card"
+            style="text-align: center; border: 1px solid var(--warning); display: flex; flex-direction: column; justify-content: center; padding: 30px;">
+            <h3 style="color: var(--warning); font-size: 1rem; margin-bottom: 20px;">Acceso Rápido</h3>
+            <a href="/pos" class="btn btn-action"
+                style="display: block; margin-bottom: 10px; width: 100%; font-weight: bold; color: #293d5a;">POS (Nueva
+                Venta)</a>
+            <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+                <a href="/pos/nequi" class="btn btn-nequi"
+                    style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; font-weight: bold; font-size: 0.85rem;">
+                    <img src="/images/nequi-logo.png" alt="Nequi" style="height: 14px;"> Nequi
+                </a>
+                <a href="/pos/tarjeta" class="btn btn-card"
+                    style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; font-weight: bold; font-size: 0.85rem;">
+                    <i data-lucide="credit-card" style="width:14px;height:14px;"></i> Tarjeta
+                </a>
+            </div>
+            <a href="/pos/persona" class="btn btn-success"
+                style="display: block; margin-bottom: 10px; width: 100%; font-weight: bold; color: #2f582f; font-size: 0.9rem;">Venta
+                Rápida</a>
+
+            <button onclick="document.getElementById('modalConfig').style.display='flex'" class="btn"
+                style="background: transparent; border: 1px solid var(--border); color: var(--text-primary); width: 100%; font-size: 0.8rem;"><i
+                    data-lucide="settings" style="width:14px;height:14px;vertical-align:middle;margin-right:5px;"></i>
+                Configurar Impresora</button>
+        </div>
+    </div>
+
+    <!-- MODAL CONFIGURACION MULTI-TAB -->
+    <div id="modalConfig"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:9999; justify-content:center; align-items:center;">
+        <div class="card"
+            style="width: 95%; max-width: 600px; max-height: 90vh; display: flex; flex-direction: column; padding: 0; overflow: hidden; border: 1px solid var(--border);">
+
+            <!-- Header del Modal -->
+            <div
+                style="padding: 20px; background: var(--card-bg); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="margin: 0; font-size: 1.2rem; display: flex; align-items: center; gap: 10px;">
+                    <i data-lucide="settings" style="color: var(--accent);"></i> Configuración del Sistema
+                </h2>
+                <button type="button" class="btn"
+                    style="background: rgba(239, 68, 68, 0.1); color: var(--danger); padding: 5px 10px;"
+                    onclick="document.getElementById('modalConfig').style.display='none'">
+                    <i data-lucide="x" style="width:18px;"></i>
+                </button>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div style="display: flex; background: #161b2c; border-bottom: 1px solid var(--border);">
+                <button onclick="switchTab('general')" class="tab-btn active" id="tab-general">General</button>
+                <button onclick="switchTab('historial')" class="tab-btn" id="tab-historial">Historial</button>
+                <% if (user.role==='ADMIN' ) { %>
+                    <button onclick="switchTab('usuarios')" class="tab-btn" id="tab-usuarios">Usuarios</button>
+                    <% } %>
+            </div>
+
+            <div style="flex: 1; overflow-y: auto; padding: 25px;">
+
+                <!-- Tab General (Impresora) -->
+                <div id="content-general" class="tab-content">
+                    <form action="/config/printer" method="POST">
+                        <label style="display: block; margin-bottom: 10px; font-weight: 500;">Impresora Térmica (Nombre
+                            en Sistema)</label>
+                        <input type="text" name="printerName" value="<%= printerName %>" placeholder="Ej: POS-58"
+                            required
+                            style="width: 100%; padding: 12px; margin-bottom: 20px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: #fff;">
+
+                        <div
+                            style="background: rgba(255, 193, 7, 0.05); border: 1px solid rgba(255, 193, 7, 0.2); padding: 15px; border-radius: 10px; margin-bottom: 25px;">
+                            <small style="color: #d1d5db; line-height: 1.5; display: block;">
+                                <strong style="color: var(--warning);"><i data-lucide="info"
+                                        style="width:14px; vertical-align: middle;"></i> Recordatorio:</strong><br>
+                                La impresora debe estar compartida en la red de Windows con el nombre exacto que
+                                indiques arriba.
+                            </small>
+                        </div>
+                        <button type="submit" class="btn btn-success" style="width: 100%; padding: 14px;">Guardar
+                            Configuración</button>
+                    </form>
+
+                    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border);">
+                        <button onclick="cerrarSistema()" class="btn btn-danger"
+                            style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px;">
+                            <i data-lucide="power" style="width:18px;"></i> Apagar Sistema DolcePolaris
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tab Historial (Calendario) -->
+                <div id="content-historial" class="tab-content" style="display: none;">
+                    <h3 style="font-size: 1rem; margin-bottom: 15px; color: var(--accent);">Consultar Ventas por Fecha
+                    </h3>
+                    <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                        <input type="date" id="inputHistorial"
+                            style="flex: 1; padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: #fff;">
+                        <button onclick="consultarFecha()" class="btn btn-action" style="padding: 0 20px;">Ver
+                            Reporte</button>
+                    </div>
+                    <div id="historialResult"
+                        style="min-height: 100px; background: rgba(0,0,0,0.2); border-radius: 10px; padding: 15px; font-size: 0.9rem;">
+                        <p style="text-align: center; color: var(--text-secondary); margin-top: 30px;">Seleccione una
+                            fecha para ver el resumen de ventas.</p>
+                    </div>
+                </div>
+
+                <!-- Tab Usuarios (Solo Admin) -->
+                <% if (user.role==='ADMIN' ) { %>
+                    <div id="content-usuarios" class="tab-content" style="display: none;">
+                        <div style="margin-bottom: 25px;">
+                            <h3 style="font-size: 1rem; margin-bottom: 15px; color: var(--accent);">Crear Nuevo Usuario
+                            </h3>
+                            <div style="display: grid; gap: 10px;">
+                                <input type="text" id="newUsername" placeholder="Usuario"
+                                    style="width: 100%; padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: #fff;">
+                                <input type="password" id="newPassword" placeholder="Contraseña"
+                                    style="width: 100%; padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: #fff;">
+                                <select id="newRole"
+                                    style="width: 100%; padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: #fff;">
+                                    <option value="USER">Personal (Normal)</option>
+                                    <option value="ADMIN">Administrador</option>
+                                </select>
+                                <button onclick="crearUsuario()" class="btn btn-success">Registrar Usuario</button>
+                            </div>
+                        </div>
+
+                        <h3 style="font-size: 1rem; margin-bottom: 10px;">Usuarios Registrados</h3>
+                        <div id="usersList" style="background: rgba(0,0,0,0.2); border-radius: 10px; overflow: hidden;">
+                            <!-- Se llena vía JS -->
+                        </div>
+                    </div>
+                    <% } %>
+
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+
+        .tab-btn.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+            background: rgba(167, 139, 250, 0.05);
+        }
+
+        #usersList .user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        #usersList .user-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+
+    <!-- Scripts para el dashboard -->
+    <script>
+        function actualizarReloj() {
+            const ahora = new Date();
+            const opciones = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('txt-fecha').innerText = ahora.toLocaleDateString('es-CO', opciones).toUpperCase();
+            const hrs = String(ahora.getHours()).padStart(2, '0');
+            const min = String(ahora.getMinutes()).padStart(2, '0');
+            const sec = String(ahora.getSeconds()).padStart(2, '0');
+            document.getElementById('txt-hora').innerText = `${hrs}:${min}:${sec}`;
+        }
+        setInterval(actualizarReloj, 1000);
+        actualizarReloj();
+
+        function cerrarSistema() {
+            if (confirm('¿Está seguro de que desea cerrar el sistema DolcePolaris?')) {
+                if (window.electronAPI && window.electronAPI.closeApp) {
+                    window.electronAPI.closeApp();
+                } else {
+                    window.close();
+                }
+            }
+        }
+
+        // --- GESTIÓN DE TABS ---
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+            document.getElementById('content-' + tab).style.display = 'block';
+            document.getElementById('tab-' + tab).classList.add('active');
+
+            if (tab === 'usuarios') loadUsers();
+            lucide.createIcons();
+        }
+
+        // --- GESTIÓN DE USUARIOS ---
+        async function loadUsers() {
+            const list = document.getElementById('usersList');
+            if (!list) return;
+            try {
+                const res = await fetch('/api/users');
+                const users = await res.json();
+                list.innerHTML = users.map(u => `
+                    <div class="user-item">
+                        <div>
+                            <strong style="color:#fff;">${u.username}</strong>
+                            <span style="font-size:0.7rem; color:var(--accent); margin-left:10px;">${u.role}</span>
+                        </div>
+                        ${u.id != 1 ? `<button onclick="borrarUsuario(${u.id})" style="background:transparent; border:none; color:var(--danger); cursor:pointer;"><i data-lucide="trash-2" style="width:16px;"></i></button>` : ''}
+                    </div>
+                `).join('');
+                lucide.createIcons();
+            } catch (e) { console.error(e); }
+        }
+
+        async function crearUsuario() {
+            const username = document.getElementById('newUsername').value;
+            const password = document.getElementById('newPassword').value;
+            const role = document.getElementById('newRole').value;
+            if (!username || !password) return alert('Complete los campos');
+
+            const res = await fetch('/api/users', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password, role })
+            });
+            if (res.ok) {
+                alert('Usuario creado');
+                loadUsers();
+                document.getElementById('newUsername').value = '';
+                document.getElementById('newPassword').value = '';
+            } else { alert('Error al crear usuario'); }
+        }
+
+        async function borrarUsuario(id) {
+            if (!confirm('¿Borrar usuario?')) return;
+            const res = await fetch('/api/users/' + id, { method: 'DELETE' });
+            if (res.ok) loadUsers();
+        }
+
+        // --- CONSULTA HISTORIAL ---
+        async function consultarFecha() {
+            const fecha = document.getElementById('inputHistorial').value;
+            if (!fecha) return alert('Seleccione una fecha');
+
+            const resContainer = document.getElementById('historialResult');
+            resContainer.innerHTML = '<p style="text-align:center;">Cargando...</p>';
+
+            try {
+                const res = await fetch(`/api/reports/daily?fecha=${fecha}`);
+                const data = await res.json();
+
+                if (data.count === 0) {
+                    resContainer.innerHTML = '<p style="text-align:center; color:var(--text-secondary);">No hay ventas registradas en esta fecha.</p>';
+                    return;
+                }
+
+                resContainer.innerHTML = `
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                        <div style="padding:10px; background:rgba(167, 139, 250, 0.1); border-radius:8px;">
+                            <small style="display:block; opacity:0.6;">Ventas</small>
+                            <span style="font-size:1.2rem; font-weight:700; color:var(--accent);">${data.count}</span>
+                        </div>
+                        <div style="padding:10px; background:rgba(16, 185, 129, 0.1); border-radius:8px;">
+                            <small style="display:block; opacity:0.6;">Total</small>
+                            <span style="font-size:1.2rem; font-weight:700; color:var(--success);">${data.totalFormatted}</span>
+                        </div>
+                    </div>
+                    <div style="margin-top:15px; text-align:center;">
+                        <a href="/cuadre?fecha=${fecha}" class="btn btn-action" style="font-size:0.8rem; padding:8px 15px;">Ver Cuadre Detallado</a>
+                    </div>
+                `;
+            } catch (e) {
+                resContainer.innerHTML = '<p style="text-align:center; color:var(--danger);">Error al consultar.</p>';
+            }
+        }
+    </script>
+    <!-- FOOTER MINIMALISTA DASHBOARD -->
+    <div
+        style="margin-top: 50px; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 4px; text-align: center; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px; color: var(--text-secondary); font-size: 0.75rem; letter-spacing: 0.5px;">
+        Sistema <strong style="color: var(--accent);">DolcePolaris</strong> desarrollado y distribuido por <a
+            href="https://instagram.com/sb4ss.z" target="_blank"
+            style="color: var(--text-secondary); text-decoration: none; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 4px; transition: color 0.2s;"
+            onmouseover="this.style.color='#E1306C'" onmouseout="this.style.color='var(--text-secondary)'">
+            <i data-lucide="instagram" style="width: 12px; height: 12px;"></i> sb4ss.z
+        </a>
+
+    </div>
+
+    <%- include('partials/footer') %>

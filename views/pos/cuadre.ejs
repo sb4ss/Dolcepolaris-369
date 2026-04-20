@@ -1,0 +1,108 @@
+<%- include('../partials/header') %>
+
+<div class="flex-between" style="margin-bottom: 20px;">
+    <h2>Cuadre del Día</h2>
+    <div style="display: flex; gap: 10px;">
+        <a href="/cuadre/imprimir" class="btn" style="background-color: var(--card-bg); border: 1px solid var(--accent); color: var(--accent);">
+            <i data-lucide="printer" style="width:16px;height:16px;vertical-align:middle;margin-right:5px;"></i>
+            Imprimir Reporte Detallado
+        </a>
+        <a href="/" class="btn btn-warning">Volver al Panel</a>
+    </div>
+</div>
+
+<div class="grid-3" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+    <!-- Resumen General -->
+    <div class="card" style="border: 1px solid var(--border); position: relative; overflow: hidden;">
+        <div style="position: absolute; top: 0; right: 0; padding: 15px; opacity: 0.1;">
+            <i data-lucide="calendar" style="width: 80px; height: 80px;"></i>
+        </div>
+        <h3 style="color: var(--text-secondary); font-size: 0.9rem; text-transform: uppercase;">Información Local</h3>
+        <p style="font-size: 1.5rem; font-weight: bold; margin: 10px 0;"><%= fecha %></p>
+        <p style="color: var(--text-secondary); margin: 0;"><i data-lucide="clock" style="width: 14px; height: 14px; vertical-align: middle; margin-right: 5px;"></i>Hora de generación: <%= hora %></p>
+        <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border);">
+        <p style="margin: 0;">Total Transacciones: <strong><%= salesCount %></strong></p>
+    </div>
+
+    <!-- Desglose por Método -->
+    <div class="card" style="border: 1px solid var(--border); grid-column: span 2;">
+        <h3 style="margin-bottom: 25px;">Resumen de Ingresos</h3>
+        
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+            <!-- Efectivo -->
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background: rgba(158, 206, 106, 0.05); border-radius: 10px; border: 1px solid rgba(158, 206, 106, 0.2);">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div style="width: 45px; height: 45px; border-radius: 50%; background: var(--success); display: flex; align-items: center; justify-content: center; color: #000;">
+                        <i data-lucide="banknote"></i>
+                    </div>
+                    <div>
+                        <p style="margin: 0; font-weight: bold;">Efectivo</p>
+                        <small style="color: var(--text-secondary);"><%= efectivoCount %> ventas registradas</small>
+                    </div>
+                </div>
+                <div style="text-align: right;">
+                    <p style="margin: 0; font-size: 1.25rem; font-weight: bold; color: var(--success);"><%= formatCOP(totalEfectivo) %></p>
+                </div>
+            </div>
+
+            <!-- Nequi -->
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background: rgba(112, 0, 255, 0.05); border-radius: 10px; border: 1px solid rgba(112, 0, 255, 0.2);">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div style="width: 45px; height: 45px; border-radius: 50%; background: var(--nequi); display: flex; align-items: center; justify-content: center; color: #000;">
+                        <img src="/images/nequi-logo.png" alt="Nequi" style="height: 20px;">
+                    </div>
+                    <div>
+                        <p style="margin: 0; font-weight: bold;">Nequi / Transferencias</p>
+                        <small style="color: var(--text-secondary);"><%= nequiCount %> ventas registradas</small>
+                    </div>
+                </div>
+                <div style="text-align: right;">
+                    <p style="margin: 0; font-size: 1.25rem; font-weight: bold; color: var(--nequi);"><%= formatCOP(totalNequi) %></p>
+                </div>
+            </div>
+
+            <!-- Tarjeta -->
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background: rgba(59, 130, 246, 0.05); border-radius: 10px; border: 1px solid rgba(59, 130, 246, 0.2);">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div style="width: 45px; height: 45px; border-radius: 50%; background: #3b82f6; display: flex; align-items: center; justify-content: center; color: white;">
+                        <i data-lucide="credit-card"></i>
+                    </div>
+                    <div>
+                        <p style="margin: 0; font-weight: bold;">Pago con Tarjeta</p>
+                        <small style="color: var(--text-secondary);"><%= tarjetaCount %> ventas registradas</small>
+                    </div>
+                </div>
+                <div style="text-align: right;">
+                    <p style="margin: 0; font-size: 1.25rem; font-weight: bold; color: #3b82f6;"><%= formatCOP(totalTarjeta) %></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Ventas Bruto -->
+        <div style="margin-top: 30px; padding: 25px; background: rgba(59, 130, 246, 0.1); border-radius: 12px; border: 2px dashed #3b82f6; display: flex; justify-content: space-between; align-items: center;">
+            <h2 style="margin: 0; color: #3b82f6; font-size: 1.2rem;">TOTAL VENTAS</h2>
+            <p style="margin: 0; font-size: 2rem; font-weight: 800; color: #3b82f6;"><%= formatCOP(totalVentas) %></p>
+        </div>
+
+        <!-- Egresos -->
+        <div style="margin-top: 15px; padding: 25px; background: rgba(239, 68, 68, 0.1); border-radius: 12px; border: 2px dashed #ef4444; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                 <h2 style="margin: 0; color: #ef4444; font-size: 1.2rem;">TOTAL EGRESOS (PROVEEDORES)</h2>
+                 <small style="color: var(--text-secondary);"><%= egresosCount %> pagos registrados</small>
+            </div>
+            <p style="margin: 0; font-size: 2rem; font-weight: 800; color: #ef4444;">- <%= formatCOP(totalEgresos) %></p>
+        </div>
+
+        <!-- Gran Total Neto -->
+        <div style="margin-top: 15px; padding: 25px; background: rgba(167, 139, 250, 0.1); border-radius: 12px; border: 2px dashed var(--accent); display: flex; justify-content: space-between; align-items: center;">
+            <h2 style="margin: 0; color: var(--accent); font-size: 1.2rem;">NETO DEL DÍA (VENTAS - EGRESOS)</h2>
+            <p style="margin: 0; font-size: 2.2rem; font-weight: 800; color: var(--accent);"><%= formatCOP(granTotal) %></p>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 20px; text-align: center; color: var(--text-secondary);">
+    <p style="font-size: 0.85rem;"><i data-lucide="shield-check" style="width: 14px; height: 14px; vertical-align: middle; margin-right: 5px;"></i>Este reporte resume todas las órdenes marcadas como "PAGADO" con fecha de hoy.</p>
+</div>
+
+<%- include('../partials/footer') %>

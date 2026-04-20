@@ -1,0 +1,31 @@
+<%- include('../partials/header') %>
+
+    <div class="flex-between">
+        <h2>Punto de Venta - Selección de Mesa</h2>
+        <div style="display: flex; gap: 10px;">
+            <a href="/pos/nequi" class="btn btn-nequi" style="display: flex; align-items: center; gap: 8px;">
+                <img src="/images/nequi-logo.png" alt="Nequi" style="height: 20px;"> Venta Nequi
+            </a>
+            <a href="/pos/tarjeta" class="btn btn-card" style="display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="credit-card" style="width:18px;height:18px;"></i> Venta Tarjeta
+            </a>
+            <a href="/pos/persona" class="btn btn-warning">Venta Rápida (Persona)</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="mesa-grid">
+            <% mesas.forEach(mesa=> { %>
+                <a href="/pos/mesa/<%= mesa.id %>" class="mesa-card <%= mesa.estado %>">
+                    <i data-lucide="<%= mesa.estado === 'Ocupada' ? 'users' : 'armchair' %>"></i>
+                    <h3>Mesa <%= mesa.numero %>
+                    </h3>
+                    <span>
+                        <%= mesa.estado %>
+                    </span>
+                </a>
+                <% }) %>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>

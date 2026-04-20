@@ -1,0 +1,45 @@
+{
+  "name": "dolce-polaris",
+  "version": "1.0.0",
+  "description": "Sistema de gestión offline para heladería",
+  "main": "electron-main.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js --ext js,ejs,css",
+    "electron:dev": "electron .",
+    "build": "electron-builder"
+  },
+  "build": {
+    "appId": "com.dolcepolaris.pos",
+    "productName": "DolcePolaris",
+    "win": {
+      "target": "nsis",
+      "icon": "public/images/dolcepolaris-logo.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "files": [
+      "**/*",
+      "!dist"
+    ],
+    "asar": true
+  },
+  "dependencies": {
+    "ejs": "^3.1.9",
+    "express": "^4.18.2",
+    "express-session": "^1.19.0",
+    "node-thermal-printer": "^4.6.0",
+    "path-browserify": "^1.0.1",
+    "sqlite3": "^5.1.7"
+  },
+  "devDependencies": {
+    "electron": "^22.3.27",
+    "electron-builder": "^26.8.1",
+    "lucide": "^0.577.0",
+    "nodemon": "^3.1.14",
+    "wait-on": "^9.0.4"
+  }
+}
